@@ -1,7 +1,7 @@
 import streamlit as st
-import yfinance as yf
 import plotly.graph_objects as go
 from datetime import date, timedelta
+from utils import fetch_stock_data, calculate_indicators
 
 # --- CONFIGURACIÓN DE LA PÁGINA ---
 st.set_page_config(page_title="ASX Stock Dashboard", layout="wide")
@@ -25,14 +25,13 @@ if st.sidebar.button("Analizar Acción"):
     try:
         # Usamos st.spinner para mostrar que está cargando
         with st.spinner('Descargando datos de Yahoo Finance...'):
-            df = yf.download(ticker, start=start_date, end=end_date)
+            df = fetch_stock_data(ticker, start_date, end_date)
         
         if df.empty:
             st.error(f"No se encontraron datos para {ticker}. Verifica el símbolo.")
         else:
             # --- CÁLCULO DE INDICADORES ---
-            # Media Móvil de 50 días (Tendencia a corto plazo)
-            df['SMA_50'] = df['Close'].rolling(window=50).mean()
+            df = calculate_indicators(df)
             
             # --- MOSTRAR MÉTRICAS ---
             st.subheader(f"Análisis de: {ticker.upper()}")
